@@ -32,10 +32,11 @@ export const ChandaFlowVerseStage: React.FC<ChandaFlowVerseStageProps> = ({
     const k = SCALE_FACTOR[fontScale];
     const isDark = resolvedTheme === 'dark';
 
-    const primarySize = `${(1.85 * k).toFixed(3)}rem`;
-    const secondarySize = `${(1.35 * k).toFixed(3)}rem`;
-    const chantSize = `${(1.125 * k).toFixed(3)}rem`;
-    const meaningSize = `${(1.05 * k).toFixed(3)}rem`;
+    const primarySize = `min(${(1.55 * k).toFixed(2)}rem, ${(4.2 * k).toFixed(2)}vw)`;
+    const wordSplitSize = `min(${(1.55 * k).toFixed(2)}rem, ${(5.0 * k).toFixed(2)}vw)`;
+    const secondarySize = `min(${(1.125 * k).toFixed(2)}rem, ${(3.5 * k).toFixed(2)}vw)`;
+    const chantSize = `min(${(1.0 * k).toFixed(2)}rem, ${(3.8 * k).toFixed(2)}vw)`;
+    const meaningSize = `${(0.95 * k).toFixed(3)}rem`;
 
     const primaryColor = isDark ? 'text-neutral-50' : 'text-neutral-900';
     const secondaryColor = isDark ? 'text-neutral-400' : 'text-neutral-500';
@@ -60,26 +61,29 @@ export const ChandaFlowVerseStage: React.FC<ChandaFlowVerseStageProps> = ({
     const rhythm = verse.performance?.rhythm;
 
     return (
-        <article className="w-full max-w-2xl mx-auto px-5 sm:px-8 py-6 sm:py-10 space-y-8 select-text">
+        <article className="w-full max-w-2xl mx-auto px-4 sm:px-8 py-3 sm:py-5 space-y-5 select-text">
             {verse.title && (
                 <h1
-                    className={`text-sm font-medium tracking-wide ${mutedColor}`}
+                    className={`text-xs font-medium tracking-wide ${mutedColor}`}
                 >
                     {verse.title}
                 </h1>
             )}
 
             {/* Devanagari layers */}
-            <div className="space-y-5">
+            <div className="space-y-3">
                 {verse.devanagari.samhita.length > 0 && (
                     <div
                         style={{ fontSize: samhitaIsPrimary ? primarySize : secondarySize }}
-                        className={`leading-[1.7] font-serif ${
+                        className={`leading-[1.55] font-serif overflow-x-auto ${
                             samhitaIsPrimary ? `${primaryColor} font-medium` : secondaryColor
                         }`}
                     >
                         {verse.devanagari.samhita.map((line, i) => (
-                            <p key={i} className={samhitaIsPrimary ? lineClass(i, '') : ''}>
+                            <p
+                                key={i}
+                                className={`whitespace-nowrap ${samhitaIsPrimary ? lineClass(i, '') : ''}`}
+                            >
                                 {line}
                             </p>
                         ))}
@@ -88,11 +92,11 @@ export const ChandaFlowVerseStage: React.FC<ChandaFlowVerseStageProps> = ({
 
                 {hasWordSplit && (
                     <div
-                        style={{ fontSize: primarySize }}
-                        className={`leading-[1.75] font-serif font-medium ${primaryColor}`}
+                        style={{ fontSize: wordSplitSize }}
+                        className={`leading-[1.6] font-serif font-medium overflow-x-auto ${primaryColor}`}
                     >
                         {wordSplitLines.map((line, i) => (
-                            <p key={i} className={lineClass(i, '')}>
+                            <p key={i} className={`whitespace-nowrap ${lineClass(i, '')}`}>
                                 {line}
                             </p>
                         ))}
@@ -104,10 +108,10 @@ export const ChandaFlowVerseStage: React.FC<ChandaFlowVerseStageProps> = ({
             {chantLines.length > 0 && (
                 <div
                     style={{ fontSize: chantSize }}
-                    className={`leading-[1.7] font-normal tracking-wide space-y-1 ${chantColor}`}
+                    className={`leading-[1.55] font-normal tracking-wide space-y-0.5 overflow-x-auto ${chantColor}`}
                 >
                     {chantLines.map((line, i) => (
-                        <p key={i} className={lineClass(i, '')}>
+                        <p key={i} className={`whitespace-nowrap ${lineClass(i, '')}`}>
                             {line}
                         </p>
                     ))}
@@ -118,7 +122,7 @@ export const ChandaFlowVerseStage: React.FC<ChandaFlowVerseStageProps> = ({
             {poeticLines.length > 0 && (
                 <div
                     style={{ fontSize: meaningSize }}
-                    className={`leading-[1.75] space-y-1 ${meaningColor}`}
+                    className={`leading-[1.6] space-y-0.5 ${meaningColor}`}
                 >
                     {poeticLines.map((line, i) => (
                         <p key={i} className={lineClass(i, '')}>
@@ -130,7 +134,7 @@ export const ChandaFlowVerseStage: React.FC<ChandaFlowVerseStageProps> = ({
 
             {/* Brief context & optional performance notes */}
             {(verse.context || melody?.raga || melody?.swaraNotes || rhythm) && (
-                <div className={`pt-2 space-y-2 text-sm leading-relaxed ${mutedColor}`}>
+                <div className={`pt-1 space-y-1 text-xs leading-relaxed ${mutedColor}`}>
                     {verse.context && <p>{verse.context}</p>}
                     {(melody?.raga || melody?.swaraNotes || rhythm) && (
                         <p className="text-xs opacity-80">

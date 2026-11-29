@@ -130,7 +130,7 @@ describe('ChandaFlowVerseStage', () => {
         const line = screen.getByText('भूतभव्यभवन्नाथः पवनः पावनोऽनलः');
         expect(line).toBeTruthy();
         // Promoted to primary scale when wordSplit is absent
-        expect(line.parentElement?.getAttribute('style')).toContain('1.85rem');
+        expect(line.parentElement?.getAttribute('style')).toContain('1.55rem');
     });
 });
 
