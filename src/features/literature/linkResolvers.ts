@@ -24,3 +24,17 @@ export function verseLinkResolver(opts: { basePath?: string } = {}): LinkResolve
         return { href: `${basePath}/${book}/${chapter}/${verse}`, external: false };
     };
 }
+
+/**
+ * Builds a resolver for `audio:<slug>` markdown refs.
+ * Resolves to an internal verse-audio anchor or external audio route when configured.
+ */
+export function audioLinkResolver(opts: { basePath?: string } = {}): LinkResolver {
+    const basePath = opts.basePath ?? '/p/verse';
+    return (href) => {
+        if (!href.startsWith('audio:')) return null;
+        const slug = href.slice('audio:'.length).replace(/^\//, '').trim();
+        if (!slug) return null;
+        return { href: `${basePath}?audio=${encodeURIComponent(slug)}`, external: false };
+    };
+}

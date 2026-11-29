@@ -9,9 +9,12 @@ export {
     BookService,
     ChapterService,
     VerseService,
+    AudioService,
 } from '../features/literature';
 export type {
     BookStats,
+    UploadAudioOptions,
+    AudioBulkUploadResult,
     Book,
     Chapter,
     Verse,
@@ -22,4 +25,5 @@ export type {
     ImportFailure,
     BookStatus,
     VerseStatus,
+    AudioItem,
 } from '../features/literature';

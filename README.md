@@ -13,7 +13,7 @@
 | **1. Core** | `@comify.art/thuli/core` | `THULI_TOKENS`, currency & E.164 phone formatters, RFC 4180 CSV, cookies, image/share/`updateMetadata` helpers |
 | **2. UI** | `@comify.art/thuli/ui` (`/primitives`, `/feedback`, `/layout`) | `Modal`, `ConfirmationModal`, `Alert`, `Drawer`, `DataTable`, `MetricStrip`, `ProgressMeter`, `StatusBadge`, `FormField`, `ComingSoon`, `MarkdownRenderer`, `AppShell`, `Navbar`, `Footer` |
 | **3. Integrations** | `@comify.art/thuli/integrations` (`/calendar`, `/whatsapp`, `/zoom`, `/firebase`) | `.ics` & calendar deep links, `WhatsAppSyndicateCard`, `WhatsAppBroadcastConsole`, `ZoomSchedulePanel`, `ZoomRecordingPanel`, `BaseAdminService`, `TriggerEmailService` |
-| **4. Features** | `@comify.art/thuli/features` (`/access`, `/publishing`, `/literature`, `/tracker`, `/documents`) | `AdminGate`, `RoleGate`, `AccessGateCard`, `LoginCard`, `UserProfileMenu`, `BlogList`/`Editor`, `BookHome`/`VersePage`, `TrackerApp`, `DocumentViewer` |
+| **4. Features** | `@comify.art/thuli/features` (`/access`, `/publishing`, `/literature`, `/tracker`, `/documents`) | `AdminGate`, `RoleGate`, `AccessGateCard`, `LoginCard`, `UserProfileMenu`, `BlogList`/`Editor`, `BookHome`/`VersePage`/`VerseAudioPlayer`/`AudioLibrary`, `TrackerApp`, `DocumentViewer` |
 | **Styles** | `@comify.art/thuli/style.css` | Precompiled Tailwind CSS v4 bundle with dark-first `:root` token fallbacks |
 
 > Legacy v1 subpaths (`/layout`, `/blog`, `/verse-books`, `/services`, `/tracker`, `/auth`, `/ui`, `/utils`, `/router`) remain supported via thin re-export shims.
@@ -39,6 +39,8 @@ import { Navbar, Footer } from '@comify.art/thuli/ui/layout';
 
 - **[Getting Started](./docs/getting-started.md)** — Installation, peer dependencies, and dark-first CSS token setup
 - **[Module Reference](./docs/modules.md)** — Full API and subpath reference for all 4 containers & legacy shims
+- **[Literature & Verse Books](./docs/literature-verse-books.md)** — Multi-book reader, audio, importer, and Firestore/Storage specs
+- **[ChandaFlow Reader PRD](./docs/chandaflow-prd.md)** — Minimalist Sanskrit/stotra reader (`pada-chheda`, chunked `v1.1.0` JSON, audio line-sync)
 - **[Architecture & Design](./docs/architecture.md)** — 4-tier container topology, dependency flow, and token contracts
 - **[Integration Guide](./docs/integration-guide.md)** — Host application wiring and usage patterns
 - **[Firebase Backend Setup](./docs/setup-firebase.md)** & **[Analytics](./docs/setup-analytics.md)** — Backend collections, rules, and tracking

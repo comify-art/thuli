@@ -24,8 +24,8 @@ interface BlogMigrationProps {
     mediaService: MediaService;
     /**
      * URL of the legacy index JSON — the file must return an array of
-     * `LegacyBlogItem`. Default matches the existing exp-web layout
-     * (`/blog_items/index.json`); other hosts can point elsewhere.
+     * `LegacyBlogItem`. Defaults to `/blog_items/index.json`; hosts can
+     * point elsewhere via `sourceUrl`.
      */
     sourceUrl?: string;
     /** Category applied to imported posts. Defaults to "All". */

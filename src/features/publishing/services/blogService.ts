@@ -40,8 +40,7 @@ export class BlogAdminService extends BaseAdminService<BlogPostMeta> {
      * does not scale.
      *
      * A `status` or `category` filter requires a composite Firestore index
-     * on `(status|category ASC, createdAt DESC)`. See
-     * [exp-web/firestore.indexes.json](../../../../exp-web/firestore.indexes.json).
+     * on `(status|category ASC, createdAt DESC)` in the host app's `firestore.indexes.json`.
      */
     async listPostsPage(opts: {
         filter?: { status?: 'draft' | 'published', category?: string },

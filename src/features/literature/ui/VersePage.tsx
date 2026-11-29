@@ -3,18 +3,21 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
 import { BookService } from '../services/bookService';
 import { VerseService } from '../services/verseService';
+import { AudioService } from '../services/audioService';
 import { MediaService } from '../../publishing/services/mediaService';
 import { MarkdownRenderer } from '../../../ui/feedback/MarkdownRenderer';
 import { blogLinkResolvers } from '../../publishing/linkResolvers';
-import { verseLinkResolver } from '../linkResolvers';
+import { verseLinkResolver, audioLinkResolver } from '../linkResolvers';
 import { AsyncImage } from '../../publishing/ui/AsyncImage';
 import { VerseNavigator } from './VerseNavigator';
-import type { Book, Verse, VerseContent } from '../types';
+import { VerseAudioPlayer } from './VerseAudioPlayer';
+import type { AudioItem, Book, Verse, VerseContent } from '../types';
 
 interface VersePageProps {
     bookService: BookService;
     verseService: VerseService;
     mediaService?: MediaService;
+    audioService?: AudioService;
     bookSlug: string;
     chapterIndex: number;
     verseIndex: number;
@@ -34,6 +37,7 @@ export const VersePage: React.FC<VersePageProps> = ({
     bookService,
     verseService,
     mediaService,
+    audioService,
     bookSlug,
     chapterIndex,
     verseIndex,
@@ -44,6 +48,7 @@ export const VersePage: React.FC<VersePageProps> = ({
     const [book, setBook] = useState<Book | null>(null);
     const [verse, setVerse] = useState<Verse | null>(null);
     const [content, setContent] = useState<VerseContent | null>(null);
+    const [audioItem, setAudioItem] = useState<AudioItem | null>(null);
     const [prevId, setPrevId] = useState<string | undefined>();
     const [nextId, setNextId] = useState<string | undefined>();
     const [loading, setLoading] = useState(true);
@@ -73,6 +78,18 @@ export const VersePage: React.FC<VersePageProps> = ({
                 setBook(b);
                 setVerse(joined.verse);
                 setContent(joined.content);
+
+                if (audioService && joined.verse.audioId) {
+                    try {
+                        const a = await audioService.getById(joined.verse.audioId);
+                        if (!cancelled) setAudioItem(a);
+                    } catch (e) {
+                        console.warn('Failed to load verse audio:', e);
+                        if (!cancelled) setAudioItem(null);
+                    }
+                } else {
+                    setAudioItem(null);
+                }
             } catch (e) {
                 console.error('Failed to load verse:', e);
                 if (!cancelled) setNotFound(true);
@@ -94,9 +111,13 @@ export const VersePage: React.FC<VersePageProps> = ({
         return () => {
             cancelled = true;
         };
-    }, [bookService, verseService, bookSlug, chapterIndex, verseIndex]);
+    }, [bookService, verseService, audioService, bookSlug, chapterIndex, verseIndex]);
 
-    const linkResolvers = [verseLinkResolver({ basePath }), ...blogLinkResolvers];
+    const linkResolvers = [
+        verseLinkResolver({ basePath }),
+        audioLinkResolver({ basePath }),
+        ...blogLinkResolvers,
+    ];
     const linkClass = 'text-[var(--accent-color)] hover:underline';
     const imageRenderer = (props: React.ImgHTMLAttributes<HTMLImageElement>) => (
         <AsyncImage {...props} mediaService={mediaService} className="rounded-lg my-4 max-w-full h-auto" />
@@ -208,6 +229,8 @@ export const VersePage: React.FC<VersePageProps> = ({
                         {verseLabel}
                     </span>
                 </article>
+
+                {audioItem && <VerseAudioPlayer audio={audioItem} className="mt-4" />}
 
                 {/* Translations — each one its own labeled card with preserved line breaks. */}
                 {content && content.translations.length > 0 && (
