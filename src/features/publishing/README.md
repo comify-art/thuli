@@ -129,10 +129,8 @@ Cursor-based. The cursor is opaque (`PageCursor = unknown`) — pass it back to 
 }
 ```
 
-See [exp-web/firestore.indexes.json](../../../exp-web/firestore.indexes.json) for the complete set.
+Configure the corresponding composite indexes in your host app's `firestore.indexes.json`.
 
 ## Related docs
 
-- [docs/design/blog-tools.md](../../../docs/design/blog-tools.md) — higher-level feature overview and workflows.
-- [docs/design/thuli-admin-palette.md](../../../docs/design/thuli-admin-palette.md) — the admin color tokens.
-- [docs/specs/blog-stack-v2-prd.md](../../../docs/specs/blog-stack-v2-prd.md) — history of the Phase 1 & 2 refactors that produced this layout.
+- [docs/setup-firebase.md](../../../docs/setup-firebase.md) — Firebase backend collections and rules setup.

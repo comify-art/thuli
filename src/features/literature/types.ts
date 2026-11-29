@@ -59,6 +59,8 @@ export interface Book {
     rights?: string;
     /** Reserved for P3 theming. v1 components ignore this field. */
     theme?: BookTheme;
+    /** Reader presentation mode. Defaults to `'standard'` (`VersePage`). */
+    readerMode?: 'standard' | 'chandaflow';
     /** ISO-639-1 codes the book ships, e.g. ['ta','en']. */
     languages: string[];
     /** Cached, recomputed on chapter add/remove. */
@@ -129,4 +131,24 @@ export interface ImportFailure {
     chapterIndex: number;
     verseIndex: number;
     error: string;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Audio — P2 per-verse audio recordings & waveform thumbnails.
+
+export interface AudioItem {
+    id: string;
+    slug: string;
+    bookId: string;
+    verseId?: string;
+    name: string;
+    url: string;
+    sourceUrl?: string;
+    waveformUrl?: string;
+    durationSeconds?: number;
+    attribution?: string;
+    mimeType: string;
+    sizeBytes?: number;
+    createdAt: Timestamp;
+    updatedAt: Timestamp;
 }

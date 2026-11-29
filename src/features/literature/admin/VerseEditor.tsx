@@ -1,15 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Plus, Save, X, Globe } from 'lucide-react';
+import { ArrowLeft, Plus, Save, X, Globe, Volume2, Upload } from 'lucide-react';
 import { Timestamp } from 'firebase/firestore';
 import { BookService } from '../services/bookService';
 import { ChapterService } from '../services/chapterService';
 import { VerseService } from '../services/verseService';
+import { AudioService } from '../services/audioService';
+import { AudioLibrary } from './AudioLibrary';
+import { Modal } from '../../../ui/primitives/Modal';
 import type { Book, Chapter, Verse, VerseContent, Translation } from '../types';
 
 interface VerseEditorProps {
     bookService: BookService;
     chapterService: ChapterService;
     verseService: VerseService;
+    audioService?: AudioService;
     bookId: string;
     /** When provided, edit; when omitted, create new. */
     verseId?: string;
@@ -33,6 +37,7 @@ export const VerseEditor: React.FC<VerseEditorProps> = ({
     bookService,
     chapterService,
     verseService,
+    audioService,
     bookId,
     verseId,
     defaultChapterIndex,
@@ -48,6 +53,9 @@ export const VerseEditor: React.FC<VerseEditorProps> = ({
     const [chapterIndex, setChapterIndex] = useState<number>(defaultChapterIndex ?? 1);
     const [verseIndex, setVerseIndex] = useState<number>(defaultVerseIndex ?? 1);
     const [title, setTitle] = useState('');
+    const [audioId, setAudioId] = useState<string | undefined>(undefined);
+    const [audioPickerOpen, setAudioPickerOpen] = useState(false);
+    const [uploadingAudio, setUploadingAudio] = useState(false);
     const [original, setOriginal] = useState('');
     const [translations, setTranslations] = useState<Translation[]>([
         { language: 'en', variant: 'meaning', body: '' },
@@ -80,6 +88,7 @@ export const VerseEditor: React.FC<VerseEditorProps> = ({
                     setChapterIndex(joined.verse.chapterIndex);
                     setVerseIndex(joined.verse.verseIndex);
                     setTitle(joined.verse.title ?? '');
+                    setAudioId(joined.verse.audioId);
                     setOriginal(joined.content?.original ?? '');
                     if (joined.content?.translations.length) {
                         setTranslations(joined.content.translations);
@@ -145,6 +154,7 @@ export const VerseEditor: React.FC<VerseEditorProps> = ({
                 chapterIndex,
                 verseIndex,
                 title: title.trim() || undefined,
+                audioId: audioId || undefined,
                 status: publish ? 'published' : 'draft',
                 createdAt: existing?.createdAt ?? now,
                 updatedAt: now,
@@ -327,7 +337,88 @@ export const VerseEditor: React.FC<VerseEditorProps> = ({
                         + chapter + verse. Changing the indexes here creates a new document at the
                         new id — re-save to commit. The previous id is not auto-deleted.
                     </p>
+
+                    {audioService && (
+                        <div className="pt-4 border-t border-gray-200 dark:border-gray-800 space-y-3">
+                            <div className="flex items-center justify-between flex-wrap gap-2">
+                                <div>
+                                    <label className="admin-label flex items-center gap-1.5">
+                                        <Volume2 className="w-4 h-4" /> Verse Audio
+                                    </label>
+                                    <p className="text-xs admin-text-muted font-mono">
+                                        {audioId ? `Attached: ${audioId}` : 'No audio attached'}
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <label className="admin-btn-secondary text-xs inline-flex items-center gap-1 cursor-pointer">
+                                        <Upload className="w-3.5 h-3.5" />
+                                        {uploadingAudio ? 'Uploading...' : 'Upload Audio'}
+                                        <input
+                                            type="file"
+                                            accept="audio/*"
+                                            className="hidden"
+                                            disabled={uploadingAudio}
+                                            onChange={async (e) => {
+                                                const file = e.target.files?.[0];
+                                                if (!file || !book) return;
+                                                setUploadingAudio(true);
+                                                try {
+                                                    const derivedVerseId = `${book.id}-${chapterIndex}-${verseIndex}`;
+                                                    const item = await audioService.uploadAudio(file, {
+                                                        bookId: book.id,
+                                                        name: `${book.title} ${chapterIndex}.${verseIndex}`,
+                                                        slug: derivedVerseId,
+                                                    });
+                                                    setAudioId(item.id);
+                                                } catch (err) {
+                                                    alert(`Audio upload failed: ${(err as Error).message}`);
+                                                } finally {
+                                                    setUploadingAudio(false);
+                                                }
+                                            }}
+                                        />
+                                    </label>
+                                    <button
+                                        type="button"
+                                        onClick={() => setAudioPickerOpen(true)}
+                                        className="admin-btn-secondary text-xs"
+                                    >
+                                        Choose from Library
+                                    </button>
+                                    {audioId && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setAudioId(undefined)}
+                                            className="text-xs text-red-400 hover:text-red-300 px-2 py-1"
+                                        >
+                                            Detach
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
+            )}
+
+            {audioService && (
+                <Modal
+                    isOpen={audioPickerOpen}
+                    onClose={() => setAudioPickerOpen(false)}
+                    title="Select Audio from Library"
+                    size="xl"
+                >
+                    <AudioLibrary
+                        audioService={audioService}
+                        bookService={bookService}
+                        verseService={verseService}
+                        defaultBookId={bookId}
+                        onSelect={(item) => {
+                            setAudioId(item.id);
+                            setAudioPickerOpen(false);
+                        }}
+                    />
+                </Modal>
             )}
         </div>
     );
