@@ -52,17 +52,25 @@ clean: ## Cleanup: Remove dist/ and build artifacts
 
 # --- Publishing & GitHub Release Automation ---
 .PHONY: release
-release: ## Publish: Push tag v$(VERSION) and create GitHub Release (triggers OIDC publish)
-	@printf "🚀 \033[1;34mPushing tag v$(VERSION) to origin...\033[0m\n"
-	git push origin "v$(VERSION)"
-	@printf "📦 \033[1;34mPackaging release tarball for v$(VERSION)...\033[0m\n"
-	npm run package
-	@printf "🏷️  \033[1;32mCreating GitHub Release thuli-v$(VERSION)...\033[0m\n"
-	gh release create "v$(VERSION)" "dist/comify.art-thuli-$(VERSION).tgz" \
-		--title "thuli-v$(VERSION)" \
-		--generate-notes
-	@printf "\n✨ \033[1;32mRelease thuli-v$(VERSION) created on GitHub!\033[0m\n"
-	@printf "🔒 \033[1;35mGitHub Action 'Publish to npmjs.org' triggered via Trusted Publishing OIDC.\033[0m\n\n"
+release: ## Publish: Tag HEAD as v$(VERSION), push tag, package, and create GitHub Release (triggers OIDC publish)
+	@VER="$(VERSION)"; \
+	if [ -z "$$VER" ]; then VER="$$(node -p "require('./package.json').version")"; fi; \
+	if gh release view "v$$VER" >/dev/null 2>&1; then \
+		printf "❌ GitHub Release v%s already exists. Bump package.json version first.\n" "$$VER"; \
+		exit 1; \
+	fi; \
+	printf "🏷️  Tagging HEAD as v%s...\n" "$$VER"; \
+	git tag -f "v$$VER" HEAD; \
+	printf "🚀 \033[1;34mPushing tag v%s to origin...\033[0m\n" "$$VER"; \
+	git push origin "v$$VER"; \
+	printf "📦 \033[1;34mPackaging release tarball for v%s...\033[0m\n" "$$VER"; \
+	npm run package; \
+	printf "🏷️  \033[1;32mCreating GitHub Release thuli-v%s...\033[0m\n" "$$VER"; \
+	gh release create "v$$VER" "dist/comify.art-thuli-$$VER.tgz" \
+		--title "thuli-v$$VER" \
+		--generate-notes; \
+	printf "\n✨ \033[1;32mRelease thuli-v%s created on GitHub!\033[0m\n" "$$VER"; \
+	printf "🔒 \033[1;35mGitHub Action 'Publish to npmjs.org' triggered via Trusted Publishing OIDC.\033[0m\n\n"
 
 .PHONY: pr-release
 pr-release: ## Ship: Branch, commit, open PR, wait for manual merge, release, and watch npm publish
@@ -93,22 +101,28 @@ pr-release: ## Ship: Branch, commit, open PR, wait for manual merge, release, an
 		sleep 5; \
 	done; \
 	printf "✅ PR merged!\n\n"; \
-	printf "\033[1;36m━━━ Step 3/5: Sync main, tag v$(VERSION) & create GitHub Release ━━━\033[0m\n"; \
-	git checkout main && git pull origin main; \
-	git tag -f "v$(VERSION)"; \
-	$(MAKE) release; \
-	printf "\033[1;36m━━━ Step 4/5: Watch GitHub Actions publish workflow ━━━\033[0m\n"; \
-	sleep 5; \
-	RUN_ID="$$(gh run list --workflow=publish.yml --limit 1 --json databaseId -q '.[0].databaseId')"; \
-	if [ -n "$$RUN_ID" ]; then \
-		gh run watch "$$RUN_ID" --exit-status; \
-	fi; \
-	printf "\n\033[1;36m━━━ Step 5/5: Verify @comify.art/thuli@$(VERSION) on npmjs.org ━━━\033[0m\n"; \
-	printf "⏳ Waiting for npm registry propagation...\n"; \
-	until [ "$$(npm view @comify.art/thuli version 2>/dev/null)" = "$(VERSION)" ]; do \
+	printf "\033[1;36m━━━ Step 3/5: Sync main, tag & create GitHub Release ━━━\033[0m\n"; \
+	git checkout main && git pull --ff-only origin main; \
+	VER="$$(node -p "require('./package.json').version")"; \
+	$(MAKE) release VERSION="$$VER"; \
+	printf "\033[1;36m━━━ Step 4/5: Watch GitHub Actions publish workflow for v%s ━━━\033[0m\n" "$$VER"; \
+	RUN_ID=""; \
+	for i in 1 2 3 4 5 6 7 8 9 10 11 12; do \
+		RUN_ID="$$(gh run list --workflow=publish.yml --branch "v$$VER" --limit 1 --json databaseId -q '.[0].databaseId' 2>/dev/null || true)"; \
+		if [ -n "$$RUN_ID" ]; then break; fi; \
 		sleep 5; \
 	done; \
-	printf "🎉 @comify.art/thuli@$(VERSION) is live on npm: https://www.npmjs.com/package/@comify.art/thuli\n\n"
+	if [ -z "$$RUN_ID" ]; then \
+		printf "❌ Timed out waiting for publish.yml workflow run for v%s.\n" "$$VER"; \
+		exit 1; \
+	fi; \
+	gh run watch "$$RUN_ID" --exit-status; \
+	printf "\n\033[1;36m━━━ Step 5/5: Verify @comify.art/thuli@%s on npmjs.org ━━━\033[0m\n" "$$VER"; \
+	printf "⏳ Waiting for npm registry propagation...\n"; \
+	until [ "$$(npm view "@comify.art/thuli@$$VER" version 2>/dev/null || true)" = "$$VER" ]; do \
+		sleep 5; \
+	done; \
+	printf "🎉 @comify.art/thuli@%s is live on npm: https://www.npmjs.com/package/@comify.art/thuli\n\n" "$$VER"
 
 .PHONY: release-patch
 release-patch: ## Release: Bump patch version (x.x.+1) and publish release
