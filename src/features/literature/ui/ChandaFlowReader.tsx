@@ -79,7 +79,7 @@ export const ChandaFlowReader: React.FC<ChandaFlowReaderProps> = ({
 
     return (
         <div
-            className={`min-h-screen flex flex-col relative transition-colors duration-200 ${rootBg}`}
+            className={`min-h-[calc(100vh-4rem)] pb-12 flex flex-col relative transition-colors duration-200 ${rootBg}`}
             onTouchStart={(e) => {
                 touchStartX.current = e.changedTouches[0]?.clientX ?? null;
             }}
@@ -93,7 +93,7 @@ export const ChandaFlowReader: React.FC<ChandaFlowReaderProps> = ({
             }}
         >
             {/* Minimal top bar */}
-            <header className="w-full max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+            <header className="w-full max-w-3xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between">
                 <button
                     type="button"
                     onClick={openDrawer}
@@ -168,6 +168,7 @@ export const ChandaFlowReader: React.FC<ChandaFlowReaderProps> = ({
                 canNext={activeIndex < maxIndex}
                 onPrev={() => goToVerse(activeIndex - 1)}
                 onNext={() => goToVerse(activeIndex + 1)}
+                resolvedTheme={resolvedTheme}
             />
 
             <ChandaFlowIndexDrawer

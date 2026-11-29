@@ -42,10 +42,10 @@ Shipping ChandaFlow inside `@comify.art/thuli/features/literature` lets any host
 - **Strict Minimalism:** Do **not** draw border boxes around verse sections or render right-aligned pill/tag labels (no `[Traditional]`, `[Breath Pause]`, etc.) in the reading stage.
 
 ### 3.2 Reading Hierarchy (Top to Bottom)
-1. **Traditional Sanskrit (`devanagari.samhita`):** Quieter secondary reference above the primary anchor (`1.35rem` base at `M` scale). Automatically promoted to primary scale (`1.85rem`) and highest contrast if `showWordSplit` is `false`.
-2. **Word-Split Devanagari (`devanagari.wordSplit`):** Primary chanting focus (`1.85rem` base at `M`, scaling across `S` / `M` / `L` / `XL`) at highest text contrast.
-3. **Singable Transliteration (`transliteration.chantLines`):** Warm amber/gold prose aligned line-for-line with the verse.
-4. **Poetic Meaning (`meaning.poeticLines`):** Clean off-white/slate prose.
+1. **Traditional Sanskrit (`devanagari.samhita`):** Quieter secondary reference above the primary anchor (`min(1.125rem, 3.5vw)` at `M` scale). Automatically promoted to primary scale (`min(1.55rem, 4.2vw)`) and highest contrast if `showWordSplit` is `false` or `wordSplit` is omitted.
+2. **Word-Split Devanagari (`devanagari.wordSplit`):** Primary chanting focus (`min(1.55rem, 5.0vw)` at `M`, scaling across `S` / `M` / `L` / `XL`) at highest text contrast. Devanagari and transliteration lines use `whitespace-nowrap` inside `overflow-x-auto` containers with viewport-responsive sizing to prevent orphan danda (`।` / `॥`) wrapping on mobile.
+3. **Singable Transliteration (`transliteration.chantLines`):** Warm amber/gold prose aligned line-for-line with the verse (`min(1.0rem, 3.8vw)` at `M`).
+4. **Poetic Meaning (`meaning.poeticLines`):** Clean off-white/slate prose (`0.95rem` at `M`).
 5. **Context & Performance Notes:** Muted secondary text for `context`, plus subtle inline `performance.melody` (`raga`, `swaraNotes`) and `performance.rhythm` only when present on the active verse.
 
 ### 3.3 Navigation & Controls
@@ -62,7 +62,7 @@ Shipping ChandaFlow inside `@comify.art/thuli/features/literature` lets any host
   - Toggle: Word-split Devanagari (`showWordSplit`)
   - Toggle: Audio line-highlight (`highlightSyncedLine`)
 - **Bottom Navigation (`ChandaFlowNavArrows`):**
-  - Icon-only `‹` and `›` buttons (no verbose text labels).
+  - Sticky bottom bar (`sticky bottom-11 z-30`, clearing host app footers) with icon-only `‹` and `›` buttons (no verbose text labels).
   - Global `ArrowLeft` / `ArrowRight` keyboard shortcuts (ignored when typing in search/inputs).
   - Horizontal touch swipe gesture support.
 
