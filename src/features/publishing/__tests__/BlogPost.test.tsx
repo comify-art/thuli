@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { BlogPostComponent } from '../ui/BlogPost';
 
@@ -86,6 +86,57 @@ describe('BlogPostComponent', () => {
 
         await waitFor(() => {
             expect(screen.getByText('# Loaded Body')).toBeInTheDocument();
+        });
+        expect(screen.queryByRole('heading', { name: 'Instant Preview Title' })).not.toBeInTheDocument();
+    });
+
+    it('renders post.title as H1 when loaded markdown does not start with an H1 heading', async () => {
+        const mockService = {
+            getPostWithContent: vi.fn().mockResolvedValue({
+                meta: {
+                    id: 'wp-post-36',
+                    title: 'Wow your Investors with Powerful Periodic Updates',
+                    description: 'Periodic updates matter',
+                    author: 'Murali Krishnan',
+                    createdAt: { toDate: () => new Date('2020-12-30T20:44:55.000Z') },
+                },
+                content: { id: 'wp-post-36', markdown: 'First paragraph without H1.' },
+            }),
+        } as any;
+
+        render(
+            <MemoryRouter initialEntries={['/blog/wp-post-36']}>
+                <Routes>
+                    <Route path="/blog/:id" element={
+                        <BlogPostComponent indexUrl="/blog_items/index.json" backLink="/blog" blogService={mockService} />
+                    } />
+                </Routes>
+            </MemoryRouter>
+        );
+
+        await waitFor(() => {
+            expect(screen.getByText('First paragraph without H1.')).toBeInTheDocument();
+        });
+        expect(
+            screen.getByRole('heading', { level: 1, name: 'Wow your Investors with Powerful Periodic Updates' })
+        ).toBeInTheDocument();
+
+        // Sticky title appears on scroll
+        Object.defineProperty(window, 'scrollY', { value: 150, writable: true, configurable: true });
+        fireEvent.scroll(window);
+        expect(screen.getAllByText('Wow your Investors with Powerful Periodic Updates').length).toBeGreaterThanOrEqual(2);
+
+        // Footer Share button invokes native OS share
+        const shareMock = vi.fn().mockResolvedValue(undefined);
+        Object.defineProperty(navigator, 'share', { value: shareMock, configurable: true });
+        fireEvent.click(screen.getByRole('button', { name: /Share article/i }));
+        await waitFor(() => {
+            expect(shareMock).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    title: 'Wow your Investors with Powerful Periodic Updates',
+                    text: 'Periodic updates matter',
+                })
+            );
         });
     });
 });

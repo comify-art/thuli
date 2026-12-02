@@ -4,8 +4,9 @@ import { fetchBlogPosts, BlogItem } from '../services';
 import { BlogAdminService } from '../services/blogService';
 import { MediaService } from '../services/mediaService';
 import { BlogMarkdownRenderer } from './BlogMarkdownRenderer';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Share2, Check } from 'lucide-react';
 import PageMeta from '../../../ui/layout/PageMeta';
+import { shareContent } from '../../../core/utils/share';
 
 interface BlogPostProps {
     indexUrl: string;
@@ -24,6 +25,30 @@ export const BlogPostComponent: React.FC<BlogPostProps> = ({ indexUrl, backLink,
     const [content, setContent] = useState<string>('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [scrolled, setScrolled] = useState(false);
+    const [shared, setShared] = useState(false);
+
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 100);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+
+    const handleShare = async () => {
+        if (!post) return;
+        await shareContent(
+            {
+                title: post.title,
+                text: post.description,
+                url: window.location.href,
+            },
+            () => {
+                setShared(true);
+                window.setTimeout(() => setShared(false), 2000);
+            }
+        );
+    };
 
     useEffect(() => {
         let cancelled = false;
@@ -139,10 +164,19 @@ export const BlogPostComponent: React.FC<BlogPostProps> = ({ indexUrl, backLink,
         >
             <div className="min-h-screen px-4 sm:px-6 lg:px-8">
                 <div className="max-w-4xl mx-auto">
-                    <div className="sticky top-0 z-50 py-2 bg-background/80 backdrop-blur-sm -ml-2">
-                        <Link to={backLink} className="inline-flex items-center text-gray-400 hover:text-white transition-colors p-2 hover:bg-white/10 rounded-full">
-                            <ArrowLeft className="w-8 h-8" />
+                    <div className="sticky top-20 z-40 py-2 bg-background/90 backdrop-blur-md flex items-center gap-3 -mx-2 px-2 rounded-lg">
+                        <Link
+                            to={backLink}
+                            aria-label="Back to Blog"
+                            className="inline-flex shrink-0 items-center text-gray-400 hover:text-white transition-colors p-2 hover:bg-white/10 rounded-full"
+                        >
+                            <ArrowLeft className="w-6 h-6" />
                         </Link>
+                        {scrolled && post.title && (
+                            <span className="text-sm sm:text-base font-semibold text-white truncate">
+                                {post.title}
+                            </span>
+                        )}
                     </div>
 
                     {loading && !content ? (
@@ -155,17 +189,33 @@ export const BlogPostComponent: React.FC<BlogPostProps> = ({ indexUrl, backLink,
                             </div>
                         </div>
                     ) : (
-                        <BlogMarkdownRenderer
-                            content={content}
-                            mediaService={mediaService}
-                        />
+                        <>
+                            {post.title && !/^\s*#\s+/.test(content) && (
+                                <h1 className="text-3xl sm:text-4xl font-bold text-white mb-6">{post.title}</h1>
+                            )}
+                            <BlogMarkdownRenderer
+                                content={content}
+                                mediaService={mediaService}
+                            />
+                        </>
                     )}
                     <div className="mt-8">
                         <hr className="border-gray-800 mb-8" />
-                        <div className="flex items-center text-gray-400 mb-8 pb-8 border-b border-gray-800">
-                            <span>By {post.author}</span>
-                            <span className="mx-2">•</span>
-                            <span>{new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                        <div className="flex items-center justify-between gap-4 text-gray-400 mb-8 pb-8 border-b border-gray-800">
+                            <div className="flex items-center">
+                                <span>By {post.author}</span>
+                                <span className="mx-2">•</span>
+                                <span>{new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={handleShare}
+                                aria-label="Share article"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-700 text-sm text-gray-300 hover:text-white hover:border-gray-500 transition-colors cursor-pointer"
+                            >
+                                {shared ? <Check className="w-4 h-4 text-green-400" /> : <Share2 className="w-4 h-4" />}
+                                <span>{shared ? 'Shared' : 'Share'}</span>
+                            </button>
                         </div>
                     </div>
                 </div>
