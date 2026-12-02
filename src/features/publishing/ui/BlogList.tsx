@@ -30,6 +30,16 @@ export type ListedPost = {
     markdownUrl: string;
 };
 
+const formatBlogDate = (value: string): string => {
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return value;
+    return parsed.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+    });
+};
+
 const BlogCard: React.FC<{ post: ListedPost, basePath: string }> = ({ post, basePath }) => {
     // `thumbnail` is pre-resolved by BlogList via `resolvePostThumbnails` —
     // either a full URL, or the original `slug:...` reference if resolution
@@ -53,7 +63,7 @@ const BlogCard: React.FC<{ post: ListedPost, basePath: string }> = ({ post, base
             <div className="flex-1 p-6 flex flex-col justify-between">
                 <div className="flex-1">
                     <p className="text-sm font-medium text-[var(--accent-color)]">
-                        {post.date}
+                        {formatBlogDate(post.date)}
                     </p>
                     <Link to={`${basePath}/${post.id}`} state={{ post }} className="block mt-2">
                         <p className="text-xl font-semibold text-white hover:text-[var(--accent-color)] transition-colors">

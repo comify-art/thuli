@@ -108,26 +108,30 @@ Runs automatically on:
 6. Tests both sample applications (`samples/v1-classic-starter/` and `samples/v2-modern-portal/`) to verify v1 compatibility and v2 container bundling.
 
 ### 3.3 Automated Publishing (`.github/workflows/publish.yml`)
-When you release a new version:
 
-**Option A: Version bump + release on `main`** (if `package.json` is not bumped yet):
-1. Run `make release-patch`, `make release-minor`, or `make release-major`.
+> [!IMPORTANT]
+> **Always merge to `main` before creating a GitHub Release.** Because `main` is protected, bump the version on your feature/dev branch (e.g. `murali-dev`), merge a PR into `main` first, and then tag/release from `main` so `main` and npm stay in sync.
 
-**Option B: Tag and release an already-merged version** (if `package.json` was bumped in a PR):
-1. Sync `main` with the merged PR:
+**Standard PR-First Release Flow:**
+1. On your dev branch (`murali-dev`), commit your changes and bump `package.json` + `package-lock.json`:
+   ```bash
+   npm version patch --no-git-tag-version   # or minor / major
+   git add package.json package-lock.json
+   git commit -m "Release v$(node -p "require('./package.json').version")"
+   git push origin murali-dev
+   ```
+2. Open and merge a Pull Request from `murali-dev` → `main` (wait for `Type-Check, Test & Build` CI to pass):
+   ```bash
+   gh pr create --base main --head murali-dev --title "Release v$(node -p "require('./package.json').version")"
+   ```
+3. Sync `main` locally, create the annotated tag on `main`, and publish the GitHub Release:
    ```bash
    git checkout main
    git pull origin main
-   ```
-2. Create the annotated Git tag matching `package.json` (for example, `v2.0.4`):
-   ```bash
-   git tag -a v2.0.4 -m "Release v2.0.4"
-   ```
-3. Run `make release`:
-   ```bash
+   git tag -a "v$(node -p "require('./package.json').version")" -m "Release v$(node -p "require('./package.json').version")"
    make release
    ```
-   `make release` pushes the tag to `origin`, builds the release tarball, and creates the GitHub Release, which triggers `.github/workflows/publish.yml` to run CI checks and publish to npmjs.org with OIDC Trusted Publishing provenance.
+   `make release` pushes the tag to `origin`, builds the release tarball, and creates the GitHub Release on `main`, which triggers `.github/workflows/publish.yml` to run CI checks and publish to npmjs.org with OIDC Trusted Publishing provenance.
 
 ### 3.4 Verify the npm Publish
 1. Watch the GitHub Actions workflow (`Publish to npmjs.org`):
