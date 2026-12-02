@@ -45,10 +45,14 @@ This stylesheet sets default dark-first CSS variables on `:root`:
   --border-default: rgba(255, 255, 255, 0.08);
   --border-subtle: rgba(255, 255, 255, 0.06);
   --accent-primary: #3b82f6;
+  --accent-color: var(--color-primary, var(--accent-primary));
+  --card-bg: var(--surface-card, #1e293b);
+  --border-color: var(--border-default, rgba(255, 255, 255, 0.08));
+  --card-border-hover: var(--accent-color);
 }
 ```
 
-To change the theme colors, override these variables in your own CSS file after you import `@comify.art/thuli/style.css`.
+To match your site's palette (including `BlogList` cards/list rows, search bar, filter pills, and `BlogPost` accents), override these variables in your own CSS file after importing `@comify.art/thuli/style.css`.
 
 To enable class-based dark mode in Tailwind v4, add `class="dark"` to your `<html>` element.
 

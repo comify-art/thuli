@@ -211,7 +211,7 @@ export const BlogPostComponent: React.FC<BlogPostProps> = ({ indexUrl, backLink,
                                 type="button"
                                 onClick={handleShare}
                                 aria-label="Share article"
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-700 text-sm text-gray-300 hover:text-white hover:border-gray-500 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-sm text-gray-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
                             >
                                 {shared ? <Check className="w-4 h-4 text-green-400" /> : <Share2 className="w-4 h-4" />}
                                 <span>{shared ? 'Shared' : 'Share'}</span>

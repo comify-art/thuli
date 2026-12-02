@@ -19,6 +19,10 @@
         --border-default: rgba(255, 255, 255, 0.08);
         --border-subtle: rgba(255, 255, 255, 0.06);
         --accent-primary: #3b82f6;
+        --accent-color: var(--color-primary, var(--accent-primary));
+        --card-bg: var(--surface-card, #1e293b);
+        --border-color: var(--border-default, rgba(255, 255, 255, 0.08));
+        --card-border-hover: var(--accent-color);
     }
 }
 

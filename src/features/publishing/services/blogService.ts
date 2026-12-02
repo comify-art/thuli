@@ -72,6 +72,8 @@ export class BlogAdminService extends BaseAdminService<BlogPostMeta> {
         author: string;
         thumbnail?: string;
         markdownUrl: string;
+        tags?: string[];
+        category?: string;
     }>> {
         const { limit = 12, cursor } = opts;
         const constraints: QueryConstraint[] = [
@@ -90,6 +92,8 @@ export class BlogAdminService extends BaseAdminService<BlogPostMeta> {
                 author: meta.author,
                 thumbnail: meta.coverImageUrl,
                 markdownUrl: '',
+                tags: meta.tags,
+                category: meta.category,
             })),
             nextCursor: page.nextCursor,
         };
