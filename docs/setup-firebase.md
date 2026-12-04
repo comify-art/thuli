@@ -104,9 +104,30 @@ service cloud.firestore {
     match /metric_entries/{entryId} {
       allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
     }
+
+    // Outbound email queue & rate limits: server-only (Admin SDK / Cloud Functions)
+    match /mail/{mailId} {
+      allow read, write: if false;
+    }
+    match /rate_limits/{docId} {
+      allow read, write: if false;
+    }
   }
 }
 ```
+
+### 2.2 Public Forms & Email Queue (`mail`) Security
+`TriggerEmailService` (`@comify.art/thuli/integrations/firebase`) writes directly to the Firestore `mail` collection. For **authenticated** or **internal** flows this works out of the box, **but for public unauthenticated forms** (contact forms, event registrations), allowing public `create` on `mail` lets bots bypass your UI and call Firestore's REST API directly.
+
+For public forms, use a **Cloud Function gateway**:
+1. **Lock `mail` and `rate_limits` in `firestore.rules`** (`allow read, write: if false;`) so only the Firebase Admin SDK can write outbound emails.
+2. **Submit via an HTTPS Cloud Function** (e.g., `POST /api/contact` via Firebase Hosting rewrite) that validates the payload and writes to `mail` using `firebase-admin/firestore`.
+3. **Layer anti-spam checks** in both the form UI and the Cloud Function:
+   - **Honeypot field:** A hidden input (`tabIndex={-1}`, `autoComplete="off"`, `aria-hidden="true"`). If non-empty, return `200 OK` silently on the server so bots do not adapt.
+   - **Submit-timing check:** Record `Date.now()` on mount and reject submissions completed in `< 1500ms`.
+   - **Content & gibberish checks:** Require at least 2 words and 10+ characters on free-text fields, validate email syntax, and reject high-entropy single-token strings.
+   - **Per-IP rate limiting:** Hash the client IP (SHA-256) and enforce a sliding/fixed window (e.g., 5 requests per 15 minutes) in a locked `rate_limits` collection.
+   - **Optional verification:** Add Cloudflare Turnstile or Firebase App Check if targeted spam persists.
 
 ---
 

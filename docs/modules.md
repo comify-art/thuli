@@ -63,7 +63,7 @@ Use this reference to find exact subpath imports and exported symbols.
 ### Firebase (`@comify.art/thuli/integrations/firebase`)
 - `BaseAdminService` (`getById`, `getAll`, `getAllPage`, `create`, `update`, `delete`)
 - `Page<T>`, `PageCursor`
-- `TriggerEmailService(db, collectionName?)` (`sendEmail(payload)` — `TriggerEmailPayload`, `TriggerEmailMessage`)
+- `TriggerEmailService(db, collectionName?)` (`sendEmail(payload)` — `TriggerEmailPayload`, `TriggerEmailMessage`). For public unauthenticated forms, lock `mail` in `firestore.rules` and route submissions through an HTTPS Cloud Function instead of direct client writes (see [Firebase Backend Setup](./setup-firebase.md)).
 
 ---
 
