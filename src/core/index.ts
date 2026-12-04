@@ -7,3 +7,4 @@ export * from './utils/cookies';
 export * from './utils/images';
 export * from './utils/share';
 export * from './utils/metadata';
+export * from './utils/spamGuard';

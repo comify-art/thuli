@@ -17,6 +17,7 @@ Every time you spin up a new site, you end up rebuilding the same plumbing: dark
 - **Accessible UI primitives:** `DataTable`, `FormField`, `Alert`, `Modal`, `Drawer`, `StatusBadge`, `AppShell`, `Navbar`, and `Footer`.
 - **Site-driven theming:** Import `@comify.art/thuli/style.css` once, then set `--accent-color`, `--card-bg`, and `--border-color` in your own CSS so every widget picks up your palette.
 - **Integrations:** `TriggerEmailService`, `BaseAdminService`, `.ics` / calendar deep links, WhatsApp, and Zoom helpers.
+- **Backend Companion:** Use [`@comify.art/thuli-link`](https://github.com/comify-art/thuli-link) for Firebase Cloud Functions v2 (anti-spam form gateways, queued SMTP mail worker, and dynamic OG metadata rendering).
 
 ---
 
