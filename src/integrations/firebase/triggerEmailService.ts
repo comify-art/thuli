@@ -17,6 +17,10 @@ export interface TriggerEmailPayload {
 /**
  * Lightweight client for the Firebase "Trigger Email from Firestore" extension.
  * Writes email documents into the configured Firestore collection (default: `'mail'`).
+ *
+ * @deprecated For public unauthenticated forms, lock `mail` in `firestore.rules`
+ * (`allow read, write: if false;`) and route submissions through `@comify.art/thuli-link/forms`
+ * instead of direct browser writes.
  */
 export class TriggerEmailService {
     private db: Firestore;
