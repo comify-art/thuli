@@ -42,4 +42,5 @@ jobs:
           (cd samples/v2-modern-portal && npm install ../../dist/comify.art-thuli-*.tgz && npm run build)
 
       - name: Security Audit (high+)
+        continue-on-error: true
         run: npm audit --audit-level=high

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   buildCsvContent,
   downloadCsvFile,
+  downloadTextFile,
   formatCompactCurrency,
   formatCurrency,
 } from '@comify.art/thuli/core';
@@ -39,7 +40,9 @@ import {
 import {
   AccessGateCard,
   DocumentViewer,
+  RegistrantEmailDrawer,
   UserProfileMenu,
+  type EventRecord,
 } from '@comify.art/thuli/features';
 
 interface DealRow {
@@ -56,13 +59,46 @@ const SAMPLE_DEALS: DealRow[] = [
   { id: '3', company: 'Stellar Systems', sector: 'Clean Energy', committedUsd: 18000, status: 'pending' },
 ];
 
+const SAMPLE_EVENTS: EventRecord[] = [
+  {
+    id: '2027-01-07-redmond',
+    badge: 'Session 02',
+    title: 'Ask & Listen: Redmond Meet',
+    date: '2027-01-07',
+    dateLabel: 'Thu, Jan 7, 2027',
+    timeLabel: '9:30 AM - 12:00 PM PT',
+    venue: 'Robospark, Redmond',
+    status: 'upcoming',
+    registrationOpen: true,
+  },
+  {
+    id: '2026-12-10-redmond',
+    badge: 'Session 01',
+    title: 'Pitch & Learn: Kickoff',
+    date: '2026-12-10',
+    dateLabel: 'Thu, Dec 10, 2026',
+    timeLabel: '9:00 AM - 11:00 AM PT',
+    venue: 'Robospark, Redmond',
+    status: 'completed',
+    registrationOpen: false,
+    recapBlogSlug: 'spacer-labs-dec-10-recap',
+  },
+];
+
+const SAMPLE_REGISTRANTS = [
+  { name: 'Ada Lovelace', email: 'ada@example.com' },
+  { name: 'Grace Hopper', email: 'grace@example.com' },
+];
+
 type TabId = 'dashboard' | 'table' | 'forms' | 'integrations' | 'features';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('dashboard');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [emailDrawerOpen, setEmailDrawerOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
   const [showAlert, setShowAlert] = useState(true);
 
   const [companyInput, setCompanyInput] = useState('Acme Robotics');
@@ -80,9 +116,9 @@ export default function App() {
   const [zoomSummary, setZoomSummary] = useState('• Reviewed Q4 milestones\n• Approved next sprint scope');
 
   const columns: ColumnDef<DealRow>[] = [
-    { key: 'company', header: 'Company', sortable: true, render: (r) => <span className="font-semibold text-white">{r.company}</span> },
-    { key: 'sector', header: 'Sector', sortable: true, render: (r) => r.sector },
-    { key: 'committedUsd', header: 'Committed', sortable: true, align: 'right', render: (r) => formatCurrency(r.committedUsd, 'USD') },
+    { key: 'company', field: 'company', header: 'Company', sortable: true, render: (r) => <span className="font-semibold text-white">{r.company}</span> },
+    { key: 'sector', field: 'sector', header: 'Sector', sortable: true, render: (r) => r.sector },
+    { key: 'committedUsd', field: 'committedUsd', header: 'Committed', sortable: true, align: 'right', render: (r) => formatCurrency(r.committedUsd, 'USD') },
     {
       key: 'status',
       header: 'Status',
@@ -116,6 +152,14 @@ export default function App() {
     downloadCsvFile('thuli-v2-deals.csv', csv);
   };
 
+  const handleJsonExport = () => {
+    downloadTextFile(
+      'thuli-v2-deals.json',
+      JSON.stringify(SAMPLE_DEALS, null, 2),
+      'application/json;charset=utf-8;'
+    );
+  };
+
   const tabs: { id: TabId; label: string }[] = [
     { id: 'dashboard', label: '1. Executive Dashboard' },
     { id: 'table', label: '2. Data Table & CSV' },
@@ -140,16 +184,25 @@ export default function App() {
                 photoURL: null,
               }}
               claims={{ role: 'admin' }}
-              onLogout={() => setConfirmOpen(true)}
+              onLogout={() => setSignOutOpen(true)}
             />
           }
         />
 
         <main className="flex-grow pt-24 pb-16 px-4 sm:px-6 max-w-6xl mx-auto w-full space-y-8">
-          <div className="flex flex-wrap gap-2 border-b border-[var(--border-default)] pb-3">
+          <div
+            role="tablist"
+            aria-label="Portal sections"
+            className="flex flex-wrap gap-2 border-b border-[var(--border-default)] pb-3"
+          >
             {tabs.map((tab) => (
               <button
                 key={tab.id}
+                id={`tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                aria-controls={`tabpanel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-3.5 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
                   activeTab === tab.id
@@ -160,10 +213,28 @@ export default function App() {
                 {tab.label}
               </button>
             ))}
-          </div>
+            <RegistrantEmailDrawer
+          isOpen={emailDrawerOpen}
+          onClose={() => setEmailDrawerOpen(false)}
+          recipients={SAMPLE_REGISTRANTS}
+          fromName="Thuli Portal"
+          fromEmail="noreply@example.com"
+          onSend={async (payload) => ({
+            ok: true,
+            scheduled: Boolean(payload.scheduledAt),
+            recipientMode: payload.recipientMode,
+            recipientCount: payload.recipients.length,
+          })}
+        />
+      </div>
 
           {activeTab === 'dashboard' && (
-            <section className="space-y-6">
+            <section
+              role="tabpanel"
+              id="tabpanel-dashboard"
+              aria-labelledby="tab-dashboard"
+              className="space-y-6"
+            >
               {showAlert && (
                 <Alert
                   variant="info"
@@ -191,23 +262,84 @@ export default function App() {
                   >
                     Open Details Drawer
                   </button>
-                </div>
+                  <RegistrantEmailDrawer
+          isOpen={emailDrawerOpen}
+          onClose={() => setEmailDrawerOpen(false)}
+          recipients={SAMPLE_REGISTRANTS}
+          fromName="Thuli Portal"
+          fromEmail="noreply@example.com"
+          onSend={async (payload) => ({
+            ok: true,
+            scheduled: Boolean(payload.scheduledAt),
+            recipientMode: payload.recipientMode,
+            recipientCount: payload.recipients.length,
+          })}
+        />
+      </div>
                 <ProgressMeter current={84000} target={100000} label="Target Allocation" unit="USD" />
-              </div>
+                <RegistrantEmailDrawer
+          isOpen={emailDrawerOpen}
+          onClose={() => setEmailDrawerOpen(false)}
+          recipients={SAMPLE_REGISTRANTS}
+          fromName="Thuli Portal"
+          fromEmail="noreply@example.com"
+          onSend={async (payload) => ({
+            ok: true,
+            scheduled: Boolean(payload.scheduledAt),
+            recipientMode: payload.recipientMode,
+            recipientCount: payload.recipients.length,
+          })}
+        />
+      </div>
             </section>
           )}
 
           {activeTab === 'table' && (
-            <section className="space-y-4">
+            <section
+              role="tabpanel"
+              id="tabpanel-table"
+              aria-labelledby="tab-table"
+              className="space-y-4"
+            >
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold">Portfolio & Pipeline</h2>
-                <button
-                  onClick={handleCsvExport}
-                  className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold cursor-pointer"
-                >
-                  Export RFC 4180 CSV
-                </button>
-              </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEmailDrawerOpen(true)}
+                    className="btn-secondary !text-xs"
+                  >
+                    Email Registrants
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleJsonExport}
+                    className="btn-secondary !text-xs"
+                  >
+                    Export JSON
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCsvExport}
+                    className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold cursor-pointer"
+                  >
+                    Export RFC 4180 CSV
+                  </button>
+                </div>
+                <RegistrantEmailDrawer
+          isOpen={emailDrawerOpen}
+          onClose={() => setEmailDrawerOpen(false)}
+          recipients={SAMPLE_REGISTRANTS}
+          fromName="Thuli Portal"
+          fromEmail="noreply@example.com"
+          onSend={async (payload) => ({
+            ok: true,
+            scheduled: Boolean(payload.scheduledAt),
+            recipientMode: payload.recipientMode,
+            recipientCount: payload.recipients.length,
+          })}
+        />
+      </div>
               <DataTable<DealRow>
                 data={SAMPLE_DEALS}
                 columns={columns}
@@ -217,7 +349,12 @@ export default function App() {
           )}
 
           {activeTab === 'forms' && (
-            <section className="space-y-6">
+            <section
+              role="tabpanel"
+              id="tabpanel-forms"
+              aria-labelledby="tab-forms"
+              className="space-y-6"
+            >
               <div className="flex flex-wrap gap-3">
                 <button
                   onClick={() => setModalOpen(true)}
@@ -232,21 +369,35 @@ export default function App() {
                   Open Confirmation Modal
                 </button>
                 <CopyButton text="https://portal.example.com/invite/acme" label="Copy Invite Link" showLabel />
-              </div>
+                <RegistrantEmailDrawer
+          isOpen={emailDrawerOpen}
+          onClose={() => setEmailDrawerOpen(false)}
+          recipients={SAMPLE_REGISTRANTS}
+          fromName="Thuli Portal"
+          fromEmail="noreply@example.com"
+          onSend={async (payload) => ({
+            ok: true,
+            scheduled: Boolean(payload.scheduledAt),
+            recipientMode: payload.recipientMode,
+            recipientCount: payload.recipients.length,
+          })}
+        />
+      </div>
 
               <div className="p-6 rounded-2xl bg-[var(--surface-panel)] border border-[var(--border-default)] space-y-4 max-w-xl">
-                <FormField label="Organization Name" required>
-                  <TextInput value={companyInput} onChange={(e) => setCompanyInput(e.target.value)} />
+                <FormField label="Organization Name" htmlFor="org-name" required>
+                  <TextInput id="org-name" value={companyInput} onChange={(e) => setCompanyInput(e.target.value)} />
                 </FormField>
-                <FormField label="Primary Sector">
-                  <SelectInput value={sectorSelect} onChange={(e) => setSectorSelect(e.target.value)}>
+                <FormField label="Primary Sector" htmlFor="primary-sector">
+                  <SelectInput id="primary-sector" value={sectorSelect} onChange={(e) => setSectorSelect(e.target.value)}>
                     <option value="ai">Enterprise AI</option>
                     <option value="robotics">Autonomous Systems</option>
                     <option value="energy">Clean Energy</option>
                   </SelectInput>
                 </FormField>
-                <FormField label="Review Notes">
+                <FormField label="Review Notes" htmlFor="review-notes">
                   <Textarea
+                    id="review-notes"
                     value={notesInput}
                     onChange={(e) => setNotesInput(e.target.value)}
                     placeholder="Enter summary notes..."
@@ -262,12 +413,30 @@ export default function App() {
                   onChange={setNotificationsOn}
                   label="Enable real-time status notifications"
                 />
-              </div>
+                <RegistrantEmailDrawer
+          isOpen={emailDrawerOpen}
+          onClose={() => setEmailDrawerOpen(false)}
+          recipients={SAMPLE_REGISTRANTS}
+          fromName="Thuli Portal"
+          fromEmail="noreply@example.com"
+          onSend={async (payload) => ({
+            ok: true,
+            scheduled: Boolean(payload.scheduledAt),
+            recipientMode: payload.recipientMode,
+            recipientCount: payload.recipients.length,
+          })}
+        />
+      </div>
             </section>
           )}
 
           {activeTab === 'integrations' && (
-            <section className="space-y-6">
+            <section
+              role="tabpanel"
+              id="tabpanel-integrations"
+              aria-labelledby="tab-integrations"
+              className="space-y-6"
+            >
               <div className="p-6 rounded-2xl bg-[var(--surface-panel)] border border-[var(--border-default)] space-y-4">
                 <h2 className="text-lg font-semibold">Calendar Integration (RFC 5545)</h2>
                 <div className="flex flex-wrap gap-3">
@@ -285,8 +454,34 @@ export default function App() {
                   >
                     Add to Google Calendar
                   </a>
-                </div>
-              </div>
+                  <RegistrantEmailDrawer
+          isOpen={emailDrawerOpen}
+          onClose={() => setEmailDrawerOpen(false)}
+          recipients={SAMPLE_REGISTRANTS}
+          fromName="Thuli Portal"
+          fromEmail="noreply@example.com"
+          onSend={async (payload) => ({
+            ok: true,
+            scheduled: Boolean(payload.scheduledAt),
+            recipientMode: payload.recipientMode,
+            recipientCount: payload.recipients.length,
+          })}
+        />
+      </div>
+                <RegistrantEmailDrawer
+          isOpen={emailDrawerOpen}
+          onClose={() => setEmailDrawerOpen(false)}
+          recipients={SAMPLE_REGISTRANTS}
+          fromName="Thuli Portal"
+          fromEmail="noreply@example.com"
+          onSend={async (payload) => ({
+            ok: true,
+            scheduled: Boolean(payload.scheduledAt),
+            recipientMode: payload.recipientMode,
+            recipientCount: payload.recipients.length,
+          })}
+        />
+      </div>
 
               <WhatsAppSyndicateCard
                 startupName="Acme Robotics"
@@ -322,7 +517,20 @@ export default function App() {
                   onSync={() => setModalOpen(true)}
                   onSave={() => setConfirmOpen(true)}
                 />
-              </div>
+                <RegistrantEmailDrawer
+          isOpen={emailDrawerOpen}
+          onClose={() => setEmailDrawerOpen(false)}
+          recipients={SAMPLE_REGISTRANTS}
+          fromName="Thuli Portal"
+          fromEmail="noreply@example.com"
+          onSend={async (payload) => ({
+            ok: true,
+            scheduled: Boolean(payload.scheduledAt),
+            recipientMode: payload.recipientMode,
+            recipientCount: payload.recipients.length,
+          })}
+        />
+      </div>
 
               <WhatsAppBroadcastConsole
                 event={{
@@ -347,13 +555,59 @@ export default function App() {
           )}
 
           {activeTab === 'features' && (
-            <section className="space-y-6">
+            <section
+              role="tabpanel"
+              id="tabpanel-features"
+              aria-labelledby="tab-features"
+              className="space-y-6"
+            >
               <AccessGateCard
                 title="Executive Workspace Access"
                 message="This section demonstrates the turnkey role-gated boundary card."
                 badgeLabel="Member Only"
                 primaryAction={{ label: 'Request Access', onClick: () => setModalOpen(true) }}
               />
+              <div className="p-6 rounded-2xl bg-[var(--surface-panel)] border border-[var(--border-default)] space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-semibold">Events &amp; Recap Linkage (EventRecord)</h2>
+                  <button
+                    type="button"
+                    onClick={() => setEmailDrawerOpen(true)}
+                    className="btn-secondary !text-xs"
+                  >
+                    Email Registrants
+                  </button>
+                </div>
+                <div className="space-y-3">
+                  {SAMPLE_EVENTS.map((ev) => (
+                    <div
+                      key={ev.id}
+                      className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-white/[0.03] border border-white/10"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-white">{ev.title}</span>
+                          <StatusBadge
+                            variant={ev.status === 'upcoming' ? 'success' : 'neutral'}
+                            label={ev.status.toUpperCase()}
+                            size="sm"
+                          />
+                        </div>
+                        <p className="text-xs text-slate-400">
+                          {ev.dateLabel} · {ev.timeLabel} · {ev.venue}
+                        </p>
+                      </div>
+                      {ev.recapBlogSlug ? (
+                        <span className="text-xs text-blue-400">
+                          Recap: /blog/{ev.recapBlogSlug}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-emerald-400">Registration Open</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
               <DocumentViewer
                 title="Acme Robotics — Technical Overview"
                 src="https://example.com/sample-deck.pdf"
@@ -406,9 +660,32 @@ export default function App() {
           isOpen={confirmOpen}
           title="Confirm Action"
           message="Are you sure you want to proceed with this action?"
+          confirmLabel="Confirm"
           onConfirm={() => setConfirmOpen(false)}
           onCancel={() => setConfirmOpen(false)}
+        />
+
+        <ConfirmationModal
+          isOpen={signOutOpen}
+          title="Sign out"
+          message="Are you sure you want to sign out?"
+          confirmLabel="Sign out"
+          onConfirm={() => setSignOutOpen(false)}
+          onCancel={() => setSignOutOpen(false)}
           isDangerous
+        />
+        <RegistrantEmailDrawer
+          isOpen={emailDrawerOpen}
+          onClose={() => setEmailDrawerOpen(false)}
+          recipients={SAMPLE_REGISTRANTS}
+          fromName="Thuli Portal"
+          fromEmail="noreply@example.com"
+          onSend={async (payload) => ({
+            ok: true,
+            scheduled: Boolean(payload.scheduledAt),
+            recipientMode: payload.recipientMode,
+            recipientCount: payload.recipients.length,
+          })}
         />
       </div>
     </PageMeta>

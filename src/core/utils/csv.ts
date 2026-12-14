@@ -45,22 +45,33 @@ export function buildCsvContent<T>(items: T[], columns: CsvColumnDef<T>[]): stri
 }
 
 /**
- * Headless browser CSV file downloader.
+ * Headless browser text file downloader (CSV, JSON, Markdown, etc.).
  */
-export function downloadCsvFile(filename: string, csvContent: string): void {
+export function downloadTextFile(
+    filename: string,
+    content: string,
+    mimeType: string = 'text/plain;charset=utf-8;'
+): void {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
-    const safeFilename = filename.endsWith('.csv') ? filename : `${filename}.csv`;
 
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', safeFilename);
+    link.setAttribute('download', filename);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+}
+
+/**
+ * Headless browser CSV file downloader.
+ */
+export function downloadCsvFile(filename: string, csvContent: string): void {
+    const safeFilename = filename.endsWith('.csv') ? filename : `${filename}.csv`;
+    downloadTextFile(safeFilename, csvContent, 'text/csv;charset=utf-8;');
 }
 
 /**

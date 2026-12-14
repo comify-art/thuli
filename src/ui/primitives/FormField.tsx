@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 export interface FormFieldProps {
     label: React.ReactNode;
+    htmlFor?: string;
     icon?: React.ReactNode;
     required?: boolean;
     optionalLabel?: string;
@@ -17,6 +18,7 @@ export interface FormFieldProps {
  */
 export const FormField: React.FC<FormFieldProps> = ({
     label,
+    htmlFor,
     icon,
     required = false,
     optionalLabel,
@@ -25,9 +27,23 @@ export const FormField: React.FC<FormFieldProps> = ({
     className = '',
     children,
 }) => {
+    const generatedId = useId();
+    const childId =
+        React.isValidElement<{ id?: string }>(children) && children.props.id
+            ? children.props.id
+            : undefined;
+    const fieldId = htmlFor || childId || generatedId;
+    const renderedChildren =
+        !childId && React.isValidElement<{ id?: string }>(children)
+            ? React.cloneElement(children, { id: fieldId })
+            : children;
+
     return (
         <div className={`space-y-1.5 ${className}`}>
-            <label className="text-xs font-medium text-neutral-300 tracking-tight flex items-center justify-between">
+            <label
+                htmlFor={fieldId}
+                className="text-xs font-medium text-neutral-300 tracking-tight flex items-center justify-between"
+            >
                 <span className="flex items-center gap-1.5">
                     {icon}
                     <span>
@@ -41,7 +57,7 @@ export const FormField: React.FC<FormFieldProps> = ({
                     </span>
                 )}
             </label>
-            {children}
+            {renderedChildren}
             {error && <p className="text-[11px] text-red-400 mt-1">{error}</p>}
             {!error && hint && <p className="text-[11px] text-neutral-500 mt-1">{hint}</p>}
         </div>
