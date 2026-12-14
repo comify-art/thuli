@@ -63,6 +63,7 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
   const [showAlert, setShowAlert] = useState(true);
 
   const [companyInput, setCompanyInput] = useState('Acme Robotics');
@@ -80,9 +81,9 @@ export default function App() {
   const [zoomSummary, setZoomSummary] = useState('• Reviewed Q4 milestones\n• Approved next sprint scope');
 
   const columns: ColumnDef<DealRow>[] = [
-    { key: 'company', header: 'Company', sortable: true, render: (r) => <span className="font-semibold text-white">{r.company}</span> },
-    { key: 'sector', header: 'Sector', sortable: true, render: (r) => r.sector },
-    { key: 'committedUsd', header: 'Committed', sortable: true, align: 'right', render: (r) => formatCurrency(r.committedUsd, 'USD') },
+    { key: 'company', field: 'company', header: 'Company', sortable: true, render: (r) => <span className="font-semibold text-white">{r.company}</span> },
+    { key: 'sector', field: 'sector', header: 'Sector', sortable: true, render: (r) => r.sector },
+    { key: 'committedUsd', field: 'committedUsd', header: 'Committed', sortable: true, align: 'right', render: (r) => formatCurrency(r.committedUsd, 'USD') },
     {
       key: 'status',
       header: 'Status',
@@ -140,16 +141,25 @@ export default function App() {
                 photoURL: null,
               }}
               claims={{ role: 'admin' }}
-              onLogout={() => setConfirmOpen(true)}
+              onLogout={() => setSignOutOpen(true)}
             />
           }
         />
 
         <main className="flex-grow pt-24 pb-16 px-4 sm:px-6 max-w-6xl mx-auto w-full space-y-8">
-          <div className="flex flex-wrap gap-2 border-b border-[var(--border-default)] pb-3">
+          <div
+            role="tablist"
+            aria-label="Portal sections"
+            className="flex flex-wrap gap-2 border-b border-[var(--border-default)] pb-3"
+          >
             {tabs.map((tab) => (
               <button
                 key={tab.id}
+                id={`tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                aria-controls={`tabpanel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-3.5 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
                   activeTab === tab.id
@@ -163,7 +173,12 @@ export default function App() {
           </div>
 
           {activeTab === 'dashboard' && (
-            <section className="space-y-6">
+            <section
+              role="tabpanel"
+              id="tabpanel-dashboard"
+              aria-labelledby="tab-dashboard"
+              className="space-y-6"
+            >
               {showAlert && (
                 <Alert
                   variant="info"
@@ -198,7 +213,12 @@ export default function App() {
           )}
 
           {activeTab === 'table' && (
-            <section className="space-y-4">
+            <section
+              role="tabpanel"
+              id="tabpanel-table"
+              aria-labelledby="tab-table"
+              className="space-y-4"
+            >
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold">Portfolio & Pipeline</h2>
                 <button
@@ -217,7 +237,12 @@ export default function App() {
           )}
 
           {activeTab === 'forms' && (
-            <section className="space-y-6">
+            <section
+              role="tabpanel"
+              id="tabpanel-forms"
+              aria-labelledby="tab-forms"
+              className="space-y-6"
+            >
               <div className="flex flex-wrap gap-3">
                 <button
                   onClick={() => setModalOpen(true)}
@@ -235,18 +260,19 @@ export default function App() {
               </div>
 
               <div className="p-6 rounded-2xl bg-[var(--surface-panel)] border border-[var(--border-default)] space-y-4 max-w-xl">
-                <FormField label="Organization Name" required>
-                  <TextInput value={companyInput} onChange={(e) => setCompanyInput(e.target.value)} />
+                <FormField label="Organization Name" htmlFor="org-name" required>
+                  <TextInput id="org-name" value={companyInput} onChange={(e) => setCompanyInput(e.target.value)} />
                 </FormField>
-                <FormField label="Primary Sector">
-                  <SelectInput value={sectorSelect} onChange={(e) => setSectorSelect(e.target.value)}>
+                <FormField label="Primary Sector" htmlFor="primary-sector">
+                  <SelectInput id="primary-sector" value={sectorSelect} onChange={(e) => setSectorSelect(e.target.value)}>
                     <option value="ai">Enterprise AI</option>
                     <option value="robotics">Autonomous Systems</option>
                     <option value="energy">Clean Energy</option>
                   </SelectInput>
                 </FormField>
-                <FormField label="Review Notes">
+                <FormField label="Review Notes" htmlFor="review-notes">
                   <Textarea
+                    id="review-notes"
                     value={notesInput}
                     onChange={(e) => setNotesInput(e.target.value)}
                     placeholder="Enter summary notes..."
@@ -267,7 +293,12 @@ export default function App() {
           )}
 
           {activeTab === 'integrations' && (
-            <section className="space-y-6">
+            <section
+              role="tabpanel"
+              id="tabpanel-integrations"
+              aria-labelledby="tab-integrations"
+              className="space-y-6"
+            >
               <div className="p-6 rounded-2xl bg-[var(--surface-panel)] border border-[var(--border-default)] space-y-4">
                 <h2 className="text-lg font-semibold">Calendar Integration (RFC 5545)</h2>
                 <div className="flex flex-wrap gap-3">
@@ -347,7 +378,12 @@ export default function App() {
           )}
 
           {activeTab === 'features' && (
-            <section className="space-y-6">
+            <section
+              role="tabpanel"
+              id="tabpanel-features"
+              aria-labelledby="tab-features"
+              className="space-y-6"
+            >
               <AccessGateCard
                 title="Executive Workspace Access"
                 message="This section demonstrates the turnkey role-gated boundary card."
@@ -406,8 +442,18 @@ export default function App() {
           isOpen={confirmOpen}
           title="Confirm Action"
           message="Are you sure you want to proceed with this action?"
+          confirmLabel="Confirm"
           onConfirm={() => setConfirmOpen(false)}
           onCancel={() => setConfirmOpen(false)}
+        />
+
+        <ConfirmationModal
+          isOpen={signOutOpen}
+          title="Sign out"
+          message="Are you sure you want to sign out?"
+          confirmLabel="Sign out"
+          onConfirm={() => setSignOutOpen(false)}
+          onCancel={() => setSignOutOpen(false)}
           isDangerous
         />
       </div>

@@ -1,6 +1,6 @@
 {
   "name": "@comify.art/thuli",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Shared UI components, content management systems, and utilities for comify.art applications",
   "license": "Apache-2.0",
   "repository": {
@@ -181,6 +181,7 @@
     "build:js": "tsc && node scripts/fix-esm-extensions.mjs",
     "build:css": "npx @tailwindcss/cli -i ./src/index.css -o ./dist/style.css --minify",
     "build": "npm run clean && npm run build:js && npm run build:css",
+    "dev": "node scripts/dev.mjs",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

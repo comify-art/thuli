@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.1
+
+- Added `.btn-primary`, `.btn-secondary`, and `.btn-danger` component classes to `src/index.css` (`dist/style.css`) for `ConfirmationModal`, `ComingSoon`, and `EmptyState`.
+- Updated `FormField` to support `htmlFor` and auto-associate `<label>` with its form control via `useId()` when no explicit `id` is provided.
+- Fixed `npm run dev` to run watch-mode builds (`tsc --watch` + `fix-esm-extensions.mjs` + `@tailwindcss/cli --watch`).
+- Updated `samples/v2-modern-portal` and `samples/v1-classic-starter` to link local `thuli` via `file:../..` with React/peer `resolve.dedupe`, and improved `v2-modern-portal` tablist/tab ARIA roles, table sorting, confirmation modal hierarchy, and sign-out copy.
+
 ## 3.0.0
 
 - Separated backend Cloud Functions and Admin SDK utilities into `@comify.art/thuli-link`.
