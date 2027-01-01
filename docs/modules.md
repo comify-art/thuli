@@ -16,7 +16,7 @@ Use this reference to find exact subpath imports and exported symbols.
 ## 2. UI (`@comify.art/thuli/ui`)
 
 ### Primitives (`@comify.art/thuli/ui/primitives`)
-- `Modal` — Dark-first dialog (`isOpen`, `onClose`, `title`, `subtitle?`, `icon?`, `actions?`, `size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'`)
+- `Modal` — Viewport-safe dark-first dialog (`items-start`, scrollable `max-h-[calc(100vh-2rem)]`; props: `isOpen`, `onClose`, `title`, `subtitle?`, `icon?`, `actions?`, `size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'`)
 - `ConfirmationModal` — Action confirmation dialog (`isOpen`, `title`, `message`, `onConfirm`, `onCancel`, `confirmLabel?`, `cancelLabel?`, `isDangerous?`, `isLoading?`)
 - `Alert` — Status banner (`variant?: 'info' | 'success' | 'warning' | 'error'`, `title?`, `onDismiss?`, `children`)
 - `Drawer` — Slide-over panel (`isOpen`, `onClose`, `title`, `size?`, `position?: 'left' | 'right'`, `children`)
@@ -31,10 +31,11 @@ Use this reference to find exact subpath imports and exported symbols.
 
 ### Feedback (`@comify.art/thuli/ui/feedback`)
 - `ComingSoon` — Feature placeholder (`title`, `description?`, `badge?`, `showBackButton?`)
+- `FeaturesChangelog` — Interactive feature & release changelog list (`features`, `title?`, `subtitle?`, `categoryFilter?`, `renderIcon?`)
 - `MarkdownRenderer` — Markdown renderer with optional KaTeX math (`content`, `linkResolvers?`, `className?`)
 
 ### Layout (`@comify.art/thuli/ui/layout`)
-- `AppShell`, `Navbar`, `Footer`, `Sidebar`, `TwoColumnLayout`, `MasterDetailLayout`, `PageMeta`
+- `AppShell`, `Navbar`, `Footer`, `Sidebar` (supports collapsible `subGroup` / `subGroupIcon` nesting on `ActionItem`), `TwoColumnLayout`, `MasterDetailLayout`, `PageMeta`
 
 ---
 
@@ -74,6 +75,7 @@ Use this reference to find exact subpath imports and exported symbols.
 - **Literature (`@comify.art/thuli/features/literature`)**: `BookHome`, `BookListPublic`, `ChapterTOC`, `VersePage`, `VerseNavigator`, `VerseAudioPlayer`, `ChandaFlowReader`, `ChandaFlowVerseStage`, `ChandaFlowIndexDrawer`, `ChandaFlowSettingsPopover`, `ChandaFlowAudioSyncBar`, `ChandaFlowNavArrows`, `BookList`, `BookEditor`, `VerseList`, `VerseEditor`, `VerseImporter`, `AudioLibrary`, `OrphanedAudioManager`, `useChandaFlowData`, `useChandaFlowSettings`, `useAudioLineSync`, `createChandaFlowJsonSource`, `createChandaFlowFirestoreSource`, `parsePackText`, `parsePackBatch`, `resolveVerseIdFromFilename`, `verseLinkResolver`, `audioLinkResolver`, `BookService`, `ChapterService`, `VerseService`, `AudioService` (see [Literature & Verse Books](./literature-verse-books.md) and [ChandaFlow PRD](./chandaflow-prd.md))
 - **Tracker (`@comify.art/thuli/features/tracker`)**: `TrackerApp`, `Dashboard`, `EntryForm`, `Configuration`, `MetricCard`, `TrackerService`
 - **Documents (`@comify.art/thuli/features/documents`)**: `DocumentViewer`
+- **Email Templates (`@comify.art/thuli/features/email-templates`)**: `TemplateEditor`, `DualViewportPreview`, `TemplateRevisionsPanel` (`EmailTemplateDefinition`, `EmailTemplateOverride`, `EmailTemplateRevision`, `TemplateEditorTheme`)
 
 ---
 

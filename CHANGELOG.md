@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.2.0
+
+- Updated `Modal` (`@comify.art/thuli/ui/primitives`) to be viewport-safe on compact screens (`items-start`, `overflow-y-auto`, `my-auto`, and `max-h-[calc(100vh-2rem)]`).
+- Updated `Sidebar` and `ActionItem` (`@comify.art/thuli/ui/layout`) to support collapsible `subGroup` and `subGroupIcon` nesting.
+- Added `FeaturesChangelog` (`@comify.art/thuli/ui/feedback`) for interactive, filterable feature & changelog listings.
+- Added `@comify.art/thuli/features/email-templates` (`TemplateEditor`, `DualViewportPreview`, `TemplateRevisionsPanel`, and template editor contracts) for side-by-side email template authoring with sandboxed Desktop/Mobile preview and revision history.
+
 ## 3.1.0
 
 - Added `EventService`, `EventRecord`, `EventRegistrationRecord`, `EventStatus`, `AttendanceStatus`, and `RegistrantEmailDrawer` to `@comify.art/thuli/features` (`./events`).

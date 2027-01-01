@@ -13,4 +13,6 @@ export interface ActionItem {
   details: DetailComponent; // The component to load when this item is active
   adminOnly?: boolean; // New: Flag to restrict visibility to admins
   section?: string; // Optional: Section header to group items under
+  subGroup?: string; // Optional: Collapsible sub-group label within a section
+  subGroupIcon?: React.FC<any>; // Optional: Icon for collapsible sub-group header
 }
