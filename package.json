@@ -1,6 +1,6 @@
 {
   "name": "@comify.art/thuli",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Shared UI components, content management systems, and utilities for comify.art applications",
   "license": "Apache-2.0",
   "repository": {
@@ -96,6 +96,10 @@
     "./features/documents": {
       "types": "./dist/features/documents/index.d.ts",
       "import": "./dist/features/documents/index.js"
+    },
+    "./features/email-templates": {
+      "types": "./dist/features/email-templates/index.d.ts",
+      "import": "./dist/features/email-templates/index.js"
     },
     "./layout": {
       "types": "./dist/layout/index.d.ts",

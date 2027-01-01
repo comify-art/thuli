@@ -72,13 +72,13 @@ export const Modal: React.FC<ModalProps> = ({
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto animate-fade-in"
       onClick={handleOverlayClick}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`relative w-full ${sizeClasses[size]} bg-[var(--surface-modal)] border border-[var(--border-default)] rounded-2xl shadow-2xl shadow-black/80 flex flex-col max-h-[92vh] overflow-hidden text-white font-sans ${className}`}
+        className={`relative w-full ${sizeClasses[size]} my-auto bg-[var(--surface-modal)] border border-[var(--border-default)] rounded-2xl shadow-2xl shadow-black/80 flex flex-col max-h-[calc(100vh-2rem)] overflow-hidden text-white font-sans ${className}`}
       >
         {/* Header */}
         <div className="flex items-start justify-between p-5 sm:p-6 border-b border-border-subtle bg-white/[0.02]">
